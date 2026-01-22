@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Session {
+  id         String      @id
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  operations Operation[]
+}
+
+model Operation {
+  id          String   @id @default(cuid())
+  sessionId   String
+  session     Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  type        String   // BUY, SELL, DEPOSIT
+  crypto      String   // BTC, ETH, etc.
+  amount      Float
+  unitPrice   Float
+  totalValue  Float
+  fee         Float    @default(0)
+  date        DateTime
+  customPrice Float?   // For deposits - user can override
+
+  // Relations for allocations
+  salesAllocations  SaleAllocation[] @relation("SaleOperation")
+  sourceAllocations SaleAllocation[] @relation("SourceOperation")
+
+  @@index([sessionId])
+  @@index([type])
+  @@index([crypto])
+  @@index([date])
+}
+
+model SaleAllocation {
+  id                String    @id @default(cuid())
+  saleOperationId   String
+  saleOperation     Operation @relation("SaleOperation", fields: [saleOperationId], references: [id], onDelete: Cascade)
+  sourceOperationId String
+  sourceOperation   Operation @relation("SourceOperation", fields: [sourceOperationId], references: [id], onDelete: Cascade)
+  method            String    // LIFO, FIFO, CPP
+  allocatedAmount   Float     // Amount of crypto allocated from source
+  proportion        Float     // Proportion of source used (0-1)
+  costBasis         Float     // Cost for this allocation
+  profit            Float     // Profit/loss for this allocation
+
+  @@unique([saleOperationId, sourceOperationId, method])
+  @@index([saleOperationId])
+  @@index([sourceOperationId])
+  @@index([method])
+}

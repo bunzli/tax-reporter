@@ -1,0 +1,18 @@
+{
+  "name": "buda-tax-reporter",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "all": "turbo run dev --parallel",
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "db:push": "turbo run db:push --filter=@buda/api",
+    "db:generate": "turbo run db:generate --filter=@buda/api"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "^5.7.0"
+  },
+  "packageManager": "pnpm@9.15.0"
+}
